@@ -61,14 +61,29 @@ function Write-Log {
     )
     
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    
-    # Use color coding for console output based on level
-    switch ($Level) {
-        "ERROR" { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor Red -BackgroundColor Black }
-        "WARN"  { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor Yellow }
-        "INFO"  { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor White }
-        default { Write-Host "[$timestamp] [$Level] $Message" }
+    $logMessage = "[$timestamp] [$Level] $Message"
+
+    $logFileDirectory = Split-Path -Path $LogFilePath -Parent
+    if (!(Test-Path -Path $logFileDirectory)) {
+        try {
+            New-Item -Path $logFileDirectory -ItemType Directory -Force | Out-Null
+        } catch {
+            Write-Error "Failed to create log file directory: $logFileDirectory. $_"
+            return
+        }
     }
+
+    if (Test-Path -Path $LogFilePath) {
+        $logSize = (Get-Item -Path $LogFilePath -ErrorAction Stop).Length
+        if ($logSize -ge 5242880) {
+            Remove-Item -Path $LogFilePath -Force -ErrorAction Stop | Out-Null
+            Out-File -FilePath $LogFilePath -Encoding utf8 -ErrorAction Stop
+            Add-Content -Path $LogFilePath -Value "[$timestamp] [INFO] The log file exceeded the 5 MB limit and was deleted and recreated."
+        }
+    }
+
+    Add-Content -Path $LogFilePath -Value $logMessage
+    Write-Output $Message
 }
 
 # ================================
