@@ -3,6 +3,7 @@
 # ================================================
 # Description:
 #   - This script adds a new inbound and outbound firewall rule to block all traffic for the Microsoft Edge application on Windows 11.
+#   - This script is used to block Microsoft Edge from being used on the computer where you can't uninstall it.
 #   - It uses Action1's predefined logging standards and checks for required administrative privileges.
 #
 # Requirements:

@@ -12,7 +12,6 @@
 #   - Internet access is required to download the installers.
 # ================================================
 
-
 $ProgressPreference = 'SilentlyContinue'
 
 $googleEnrollmentToken = ${Enrollment Token}

@@ -12,8 +12,12 @@
 
 $ProgressPreference = 'SilentlyContinue'
 
+$LogFilePath = ${Log File Path}
 
-$LogFilePath = "$env:SystemDrive\LST\Action1.log"
+if ($LogFilePath -eq "") {
+    # Default log file path if you don't specify one
+    $LogFilePath = "$env:SystemDrive\LST\Action1.log"
+}
 
 function Write-Log {
     param (

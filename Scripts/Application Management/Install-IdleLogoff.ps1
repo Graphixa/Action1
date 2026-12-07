@@ -2,7 +2,7 @@
 # PowerShell Script for Action1: Install Lithnet Idle Logoff
 # ================================================
 # Description:
-#   - Downloads and installs Lithnet Idle Logoff MSI
+#   - Downloads and installs Lithnet Idle Logoff MSI (https://github.com/lithnet/idle-logoff)
 #   - Configures registry settings for idle logoff functionality
 #   - Sets up 9-hour idle timeout with warning system
 #
