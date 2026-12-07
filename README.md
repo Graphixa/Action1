@@ -58,7 +58,7 @@ Parameter names, types, and the `${param name}` syntax are covered in Action1’
 | [Import-Tasks.ps1](Scripts/System%20Configuration/Import-Tasks.ps1) | Imports one or more scheduled-task XML files from a comma-separated list of URLs or local paths. | `${Import Task Path}` |
 | [Set-ComputerName.ps1](Scripts/System%20Configuration/Set-ComputerName.ps1) | Names the computer from a prefix, the hardware type (`WS`, `NB`, or `VM`), and the serial number. The name is kept within 15 characters for NetBIOS. | `${Computer Name Prefix}` |
 | [Set-DeploymentRegistrySettings.ps1](Scripts/System%20Configuration/Set-DeploymentRegistrySettings.ps1) | Turns off OneDrive, Copilot, Meet Now, taskbar widgets, News and Interests, personalized ads, and Start menu suggestions, then restarts Explorer. | None |
-| [Set-RegistrySettings.ps1](Scripts/System%20Configuration/Set-RegistrySettings.ps1) | Creates, updates, or deletes one registry value. Registry Action is `add` or `remove`. | `${Registry Action}`, `${Registry Path}`, `${Registry Key}`, `${Data Type}`, `${Data Value}` |
+| [Set-RegistrySettings.ps1](Scripts/System%20Configuration/Set-RegistrySettings.ps1) | Creates, updates, or deletes one registry value. Registry Action is `add` or `remove`. | `${Registry Action}`, `${Registry Path}`, `${Registry Key}`, `${Type}`, `${Value}` |
 
 ## User and Group Management
 
@@ -73,14 +73,14 @@ Parameter names, types, and the `${param name}` syntax are covered in Action1’
 
 | Script | Description | Action1 parameters |
 | --- | --- | --- |
-| [Get-Action1Log.ps1](Scripts/Utilities/Get-Action1Log.ps1) | Reads the Action1 log on the endpoint and prints it in the console. Leave Log File Path empty to use `C:\LST\Action1.log`. | `${Log File Path}` |
+| [Get-Action1Log.ps1](Scripts/Utilities/Get-Action1Log.ps1) | Reads the Action1 log on the endpoint and prints it in the console. Leave Log File Path empty to use `$env:SystemDrive\LST\Action1.log`. | `${Log File Path}` |
 | [Play-Notification.ps1](Scripts/Utilities/Play-Notification.ps1) | Downloads a WAV file and plays it. Meant to be called from other scripts when a job finishes. | None |
 
 ## Windows Customization
 
 | Script | Description | Action1 parameters |
 | --- | --- | --- |
-| [Block-MSEdge.ps1](Scripts/Windows%20Customization/Block-MSEdge.ps1) | Adds inbound and outbound firewall rules for Microsoft Edge. Action is `Allow` or `Block`. | `${Action}` |
+| [Block-MSEdge.ps1](Scripts/Windows%20Customization/Block-MSEdge.ps1) | Adds or replaces inbound and outbound firewall rules for Microsoft Edge. Action is `Allow` or `Block`. | `${Action}` |
 | [Pin-FoldersToQuickAccess.ps1](Scripts/Windows%20Customization/Pin-FoldersToQuickAccess.ps1) | Pins user folders, Google Drive, and shared drives to Quick Access for existing and new profiles. Pin My Drive is `1` or `0`. | `${Pin My Drive}`, `${Shared Drives To Pin}`, `${User Folders To Pin}` |
 | [Remove-Bloatware.ps1](Scripts/Windows%20Customization/Remove-Bloatware.ps1) | Removes built-in AppX packages, including provisioned copies, on Windows 10 and 11. | None |
 | [Set-Branding.ps1](Scripts/Windows%20Customization/Set-Branding.ps1) | Sets the desktop wallpaper and lock screen from a local path, a share, or a URL. | `${Wallpaper Path}`, `${Lockscreen Path}` |
