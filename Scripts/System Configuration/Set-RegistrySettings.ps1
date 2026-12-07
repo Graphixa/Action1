@@ -25,11 +25,11 @@ $ProgressPreference = 'SilentlyContinue'
 # Parameters Section
 # ================================
 # Define registry modifications below. Example:
-$registryAction = "${Registry Action}"  # Specify "add" or "remove"
-$registryPath =  "${Registry Path}" # "HKLM:\SOFTWARE\Action1"
-$registryKey = "${Registry Key}" # Key Value name - Example: "MDM"
-$registryType = "${Data Type}" # Data Type - Example: String, ExpandString, Binary, DWord, MultiString, QWord
-$registryValue = "${Data Value}" # Value to be set for "add" action. Ignored if "remove" is used.
+$registryAction = ${Registry Action}  # Specify "add" or "remove"
+$registryPath =  ${Registry Path} # "HKLM:\SOFTWARE\Action1"
+$registryKey = ${Registry Key} # Key Value name - Example: "MDM"
+$registryType = ${Type} # Data Type - Example: String, ExpandString, Binary, DWord, MultiString, QWord
+$registryValue = ${Value} # Value to be set for "add" action. Ignored if "remove" is used.
 
 $LogFilePath = "$env:SystemDrive\LST\Action1.log" # Default log file path
 
