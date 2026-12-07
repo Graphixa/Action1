@@ -14,7 +14,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 $LogFilePath = ${Log File Path}
 
-if ($LogFilePath -eq "") {
+if ([string]::IsNullOrWhiteSpace($LogFilePath)) {
     # Default log file path if you don't specify one
     $LogFilePath = "$env:SystemDrive\LST\Action1.log"
 }
@@ -27,14 +27,7 @@ function Write-Log {
     )
     
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    
-    # Use color coding for console output based on level
-    switch ($Level) {
-        "ERROR" { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor Red -BackgroundColor Black }
-        "WARN"  { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor Yellow }
-        "INFO"  { Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor White }
-        default { Write-Host "[$timestamp] [$Level] $Message" }
-    }
+    Write-Output "[$timestamp] [$Level] $Message"
 }
 
 function Get-Action1LogContent {
@@ -66,7 +59,7 @@ function Get-Action1LogContent {
                 $level = $matches[1]
                 Write-Log $_ -Level $level
             } else {
-                Write-Host $_
+                Write-Output $_
             }
         }
         Write-Log "----------------------------------------" -Level "INFO"

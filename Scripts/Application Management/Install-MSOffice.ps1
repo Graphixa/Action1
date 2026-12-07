@@ -46,11 +46,11 @@ $OfficeChannel = "Current"
 # Convert comma-separated string to array, handling various input formats
 if ([string]::IsNullOrWhiteSpace($ExcludedAppsString)) {
     $ExcludedApps = @()
-    Write-Host "No excluded apps specified - will install all available Office applications"
+    Write-Output "No excluded apps specified - will install all available Office applications"
 } else {
     # Split by comma, trim whitespace, and filter out empty entries
     $ExcludedApps = $ExcludedAppsString -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
-    Write-Host "Parsed excluded apps from Action1: $($ExcludedApps -join ', ')"
+    Write-Output "Parsed excluded apps from Action1: $($ExcludedApps -join ', ')"
 }
 
 # ====================

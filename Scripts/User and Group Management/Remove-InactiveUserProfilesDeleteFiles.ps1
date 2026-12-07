@@ -10,7 +10,7 @@
 #   - Must run with elevated privileges (SYSTEM or Administrator)
 #
 # Don't forget to set the following parameters in Action1:
-#   - Inactivity Period | integer | allowed values: between 7 and 365
+#   - Days of inactivity | integer | allowed values: between 7 and 365
 #   - Remove stale profiles without sign in date | string | allowed values: yes or no
 #   - Exclude usernames or SIDs | string | comma-separated list of usernames or SIDs e.g. "john_doe, jane_smith"
 #   - Delete user folders and files | string | allowed values: true or false
@@ -303,11 +303,11 @@ function Main {
     process {
         $limit = ${Days of inactivity}
         if ($limit -isnot [int]) {
-            Write-Log -LogLevel INFO -Message "The specified value $limit is not an integer, please specify an integer value of the 'Inactivity Period' parameter." -Output All
+            Write-Log -LogLevel INFO -Message "The specified value $limit is not an integer, please specify an integer value of the 'Days of inactivity' parameter." -Output All
             return
         }
         if ($limit -le 6) {
-            Write-Log -LogLevel INFO -Message "The specified value $limit is less than the minimum allowed 7 days, please specify a higher value of the 'Inactivity Period' parameter." -Output All
+            Write-Log -LogLevel INFO -Message "The specified value $limit is less than the minimum allowed 7 days, please specify a higher value of the 'Days of inactivity' parameter." -Output All
             return
         }
         Write-Log -LogLevel INFO -Message "The inactivity period is $limit." -Output Log

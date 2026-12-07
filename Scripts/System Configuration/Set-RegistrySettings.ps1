@@ -14,8 +14,8 @@
 # - Registry Action: Enter 'add' to create or modify a registry key, or 'remove' to delete one.
 # - Registry Path: Provide the full registry path (e.g., HKLM:\SOFTWARE\Action1).
 # - Registry Key: Specify the name of the registry value to add, modify, or delete (e.g., EnableFeature).
-# - Data Type: Specify the data type (e.g., String, DWord, ExpandString, Binary, MultiString, QWord).
-# - Data Value: Enter the data value to set (e.g., 1) (ignored for remove action).
+# - Type: Specify the data type (e.g., String, DWord, ExpandString, Binary, MultiString, QWord).
+# - Value: Enter the data value to set (e.g., 1) (ignored for remove action).
 #
 # ================================================
 
@@ -107,12 +107,12 @@ function Test-RegistryParameters {
     
     # Validate data type for add action
     if ($Action -eq "add" -and $Type -and $Type -notin @("String", "ExpandString", "Binary", "DWord", "MultiString", "QWord")) {
-        $errors += "Data Type must be one of: String, ExpandString, Binary, DWord, MultiString, QWord"
+        $errors += "Type must be one of: String, ExpandString, Binary, DWord, MultiString, QWord"
     }
     
     # Check if value is provided for add action
     if ($Action -eq "add" -and [string]::IsNullOrWhiteSpace($Value)) {
-        $errors += "Data Value is required for 'add' action"
+        $errors += "Value is required for 'add' action"
     }
     
     return $errors
@@ -341,7 +341,6 @@ try {
     
     if ($success) {
         Write-Log "=== Registry modification completed successfully ===" -Level "INFO"
-        Write-Host "Registry modification completed successfully."
         exit 0
     } else {
         Write-Log "=== Registry modification failed ===" -Level "ERROR"

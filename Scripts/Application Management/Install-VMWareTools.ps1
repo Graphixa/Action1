@@ -161,7 +161,6 @@ Write-Log "Starting VMware Tools installation process..." -Level "INFO"
 # Check if VMware Tools is already installed
 if (Test-VMwareToolsInstalled) {
     Write-Log "VMware Tools is already installed. Skipping installation." -Level "INFO"
-    Write-Host "VMware Tools is already installed. No action needed."
     exit 0
 }
 
@@ -176,7 +175,6 @@ if ($installerFileName) {
     
     if ($success) {
         Write-Log "VMware Tools installation process completed successfully" -Level "INFO"
-        Write-Host "VMware Tools installation process completed successfully"
         exit 0
     } else {
         Write-Log "VMware Tools installation failed" -Level "ERROR"

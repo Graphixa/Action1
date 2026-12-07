@@ -70,15 +70,15 @@ function Write-Log {
 # Quick sanity check on inputs
 if ([string]::IsNullOrWhiteSpace($PrinterIP)) {
     Write-Log "Missing required variables (PrinterIP)" -Level "ERROR"
-    return
+    exit 1
 }
 if ([string]::IsNullOrWhiteSpace($PrinterName)) {
     Write-Log "Missing required variables (PrinterName)" -Level "ERROR"
-    return
+    exit 1
 }
 if ([string]::IsNullOrWhiteSpace($DriverFilesURL)) {
     Write-Log "Missing required variables (DriverFilesURL)" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Idempotency: skip if already present
@@ -86,7 +86,7 @@ try {
     if (Get-Printer -Name $PrinterName -ErrorAction Stop) {
         Write-Log "Printer $PrinterName is already installed. Skipping." -Level "INFO"
         Write-Output "Printer $PrinterName is already installed."
-        return
+        exit 0
     }
 } catch {}
 
@@ -103,7 +103,7 @@ try {
     Write-Log "Prepared extraction directory: $ExtractRoot" -Level "INFO"
 } catch {
     Write-Log "Failed to prepare directories: $($_.Exception.Message)" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Download ZIP with TLS1.2 and retries
@@ -125,7 +125,7 @@ for ($i=1; $i -le 3 -and -not $ok; $i++) {
 
 if (-not $ok) {
     Write-Log "Driver download failed after retries." -Level "ERROR"
-    return
+    exit 1
 }
 Write-Log "Download completed: $ZipPath" -Level "INFO"
 
@@ -137,11 +137,11 @@ if ($DriverFilesHash) {
         Write-Log "ZIP SHA256: $actual" -Level "INFO"
         if ($actual -ne $expected) {
             Write-Log "Hash mismatch. Expected $expected" -Level "ERROR"
-            return
+            exit 1
         }
     } catch {
         Write-Log "Hash check failed: $($_.Exception.Message)" -Level "ERROR"
-        return
+        exit 1
     }
 }
 
@@ -151,7 +151,7 @@ try {
     Write-Log "Extraction completed to $ExtractRoot" -Level "INFO"
 } catch {
     Write-Log "Failed to extract ZIP file: $($_.Exception.Message)" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Find a signed INF with matching catalog (.cat)
@@ -159,7 +159,7 @@ $allInfs = Get-ChildItem -Path $ExtractRoot -Recurse -Filter *.inf -ErrorAction 
            Where-Object { $_.Name -ne 'Autorun.inf' }
 if (-not $allInfs) {
     Write-Log "No INF files found after extraction" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Generic INF file selection - prefer oemsetup.inf, then any valid INF
@@ -205,7 +205,7 @@ foreach ($fi in $ordered) {
 
 if (-not $chosenInf) {
     Write-Log "Aborting: no signed INF/CAT pair found in package." -Level "ERROR"
-    return
+    exit 1
 }
 
 Write-Log "Using signed INF: $chosenInf" -Level "INFO"
@@ -217,12 +217,12 @@ try {
     if ($pnputilOut) { Write-Log ($pnputilOut -join "`r`n") -Level "INFO" }
     if ($exit -ne 0 -and $exit -ne 3010) {
         Write-Log "pnputil failed (exit $exit)" -Level "ERROR"
-        return
+        exit 1
     }
     Write-Log "Driver staged successfully (exit $exit)" -Level "INFO"
 } catch {
     Write-Log "pnputil exception: $($_.Exception.Message)" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Determine driver display name(s) from INF, then bind by name
@@ -269,7 +269,7 @@ foreach ($n in $candidateNames) {
 
 if (-not $driverName) {
     Write-Log "No driver name could be bound after staging." -Level "ERROR"
-    return
+    exit 1
 }
 
 # Create TCP port + printer
@@ -289,7 +289,7 @@ try {
     }
 } catch {
     Write-Log "Failed to add printer/port: $($_.Exception.Message)" -Level "ERROR"
-    return
+    exit 1
 }
 
 # Set defaults: A4, B&W, set as default

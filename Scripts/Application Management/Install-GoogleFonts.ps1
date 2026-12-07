@@ -73,7 +73,7 @@ function Write-Log {
     Add-Content -Path $LogFilePath -Value $logMessage
 
     # Write output to Action1 host
-    Write-Host "$Message"
+    Write-Output "$Message"
 }
 
 # Function to convert text to title case if fonts in array are not in proper case

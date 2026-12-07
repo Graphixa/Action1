@@ -59,7 +59,7 @@ Write-Log "Chocolatey Pre-Installation Check..." -Level "INFO"
 # Check if Chocolatey is already installed
 if (Get-Command choco -ErrorAction SilentlyContinue) {
     Write-Log "Chocolatey is already installed. No further action required." -Level "INFO"
-    exit
+    exit 0
 }
 
 function Install-Chocolatey {
@@ -71,7 +71,7 @@ function Install-Chocolatey {
         Write-Log "Chocolatey Package Manager installed successfully." -Level "INFO"
     } catch {
         Write-Log "Failed to install Chocolatey Package Manager: $($_.Exception.Message)" -Level "ERROR"
-        return
+        throw
     }
 }
 
@@ -83,7 +83,7 @@ try {
     Install-Chocolatey
 } catch {
     Write-Log "An error occurred during Chocolatey installation: $($_.Exception.Message)" -Level "ERROR"
-    return
+    exit 1
 }
 
 
@@ -97,3 +97,5 @@ try {
 } catch {
     Write-Log "Failed to clean up temporary files: $($_.Exception.Message)" -Level "ERROR"
 }
+
+exit 0

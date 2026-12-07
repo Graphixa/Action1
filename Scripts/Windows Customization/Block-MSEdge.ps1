@@ -56,90 +56,43 @@ function Write-Log {
     Write-Output "$Message"
 }
 
-function Start-PlayNotification {
-    param (
-        [string]$AudioUrl = "https://github.com/Graphixa/Action1/raw/refs/heads/main/Success.wav",  # URL to WAV file
-        [string]$LocalFilePath = "$env:TEMP\Success.wav"  # Local path to save the file
-    )
-
-    # Step 1: Download the file if it doesn't exist locally
-    if (-not (Test-Path $LocalFilePath)) {
-        try {
-            Write-Output "Downloading audio file from $AudioUrl..."
-            Invoke-WebRequest -Uri $AudioUrl -OutFile $LocalFilePath
-            Write-Output "Audio file downloaded successfully to $LocalFilePath."
-        } catch {
-            Write-Output "Failed to download audio file. Error: $($_.Exception.Message)"
-            return
-        }
-    } else {
-        Write-Output "Audio file already exists locally at $LocalFilePath. Skipping download."
-    }
-
-    # Step 2: Validate the downloaded file
-    if (-not (Test-Path $LocalFilePath)) {
-        Write-Output "Audio file not found at $LocalFilePath. Cannot play audio."
-        return
-    }
-
-    # Step 3: Play the audio file
-    try {
-        Write-Output "Playing audio file: $LocalFilePath"
-
-        # Add the required .NET assembly for MediaPlayer
-        Add-Type -AssemblyName presentationCore
-
-        # Initialize MediaPlayer
-        (New-Object System.Media.SoundPlayer "$LocalFilePath").Play()
-
-        # Wait for playback to complete
-        Start-Sleep -Milliseconds 50
-        do {
-            $previousPosition = $currentPosition
-            $currentPosition = $mediaPlayer.Position.Ticks
-            Start-Sleep -Milliseconds 50
-        } while ($currentPosition -ne $previousPosition)
-
-        Write-Output "Audio playback completed."
-    } catch {
-        Write-Output "Failed to play audio file. Error: $($_.Exception.Message)"
-    }
+if ([string]::IsNullOrWhiteSpace($firewallRuleAction) -or $firewallRuleAction -notin @("Allow", "Block")) {
+    Write-Log "Action must be Allow or Block." -Level "ERROR"
+    exit 1
 }
-
 
 if (-not (Test-Path -Path $ProgramPath)) {
-    Write-Log -Message "Microsoft Edge executable not found at $ProgramPath. Exiting." -LogLevel "ERROR"
-    throw "Microsoft Edge executable not found."
+    Write-Log "Microsoft Edge executable not found at $ProgramPath." -Level "ERROR"
+    exit 1
 }
 
-# ================================
-# Main Script Logic
-# ================================
+function Set-EdgeFirewallRule {
+    param([string]$Direction)
+
+    $displayName = "$RuleName ($Direction)"
+    $existing = Get-NetFirewallRule -DisplayName $displayName -ErrorAction SilentlyContinue
+    if ($existing) {
+        Remove-NetFirewallRule -DisplayName $displayName -ErrorAction Stop
+        Write-Log "Replacing existing $Direction firewall rule for Microsoft Edge." -Level "INFO"
+    }
+
+    New-NetFirewallRule -DisplayName $displayName `
+        -Direction $Direction `
+        -Action $firewallRuleAction `
+        -Program $ProgramPath `
+        -Profile Any `
+        -Enabled True `
+        -Description "Controls traffic for Microsoft Edge." | Out-Null
+
+    Write-Log "Applied $Direction firewall rule for Microsoft Edge." -Level "INFO"
+}
 
 try {
-    # Create the inbound firewall rule
-    Write-Log -Message "Creating inbound firewall rule to block Microsoft Edge."
-    New-NetFirewallRule -DisplayName "$RuleName (Inbound)" `
-        -Direction Inbound `
-        -Action $firewallRuleAction `
-        -Program $ProgramPath `
-        -Profile Any `
-        -Enabled True `
-        -Description "Blocks inbound traffic for Microsoft Edge."
-
-    # Create the outbound firewall rule
-    Write-Log -Message "Creating outbound firewall rule to block Microsoft Edge."
-    New-NetFirewallRule -DisplayName "$RuleName (Outbound)" `
-        -Direction Outbound `
-        -Action $firewallRuleAction `
-        -Program $ProgramPath `
-        -Profile Any `
-        -Enabled True `
-        -Description "Blocks outbound traffic for Microsoft Edge."
-
-    Write-Log -Message "Firewall rules created successfully to block Microsoft Edge."
-    Start-PlayNotification
+    Set-EdgeFirewallRule -Direction "Inbound"
+    Set-EdgeFirewallRule -Direction "Outbound"
+    Write-Log "Firewall rules applied for Microsoft Edge." -Level "INFO"
+    exit 0
 } catch {
-    Write-Log -Message "An error occurred while creating firewall rules: $_" -LogLevel "ERROR"
-    throw $_
+    Write-Log "An error occurred while creating firewall rules: $($_.Exception.Message)" -Level "ERROR"
+    exit 1
 }
