@@ -156,7 +156,6 @@ try {
 # ================================
 # Main Script Logic
 # ================================
-
 try {
     # Download Office Deployment Tool
     Write-Log "Downloading Office Deployment Tool from $odtUrl" -Level "INFO"
@@ -199,11 +198,10 @@ try {
     $configContent = @"
 <Configuration>
   <Add OfficeClientEdition="64" Channel="$OfficeChannel">
-    <Product ID="$ProductID">
+    <Product ID="$ProductID" PIDKEY="$OfficeProductKey">
       <Language ID="en-us" />
 $excludedAppsXML    </Product>
   </Add>
-  <Property Name="PIDKEY" Value="$OfficeProductKey" />
   <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
   <Property Name="AUTOACTIVATE" Value="1" />
   <Updates Enabled="TRUE" />
@@ -211,9 +209,7 @@ $excludedAppsXML    </Product>
   <AppSettings>
     <Setup Name="Company" Value="$companyName" />
   </AppSettings>
-  <Display Level="Full" AcceptEULA="TRUE" />
-  <Setting Id="REBOOT" Value="ReallySuppress"/>
-  <Logging Level="Standard" Path="C:\Logs" />
+  <Display Level="Hidden" AcceptEULA="TRUE" />
 </Configuration>
 "@
     
