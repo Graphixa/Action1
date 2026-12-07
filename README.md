@@ -10,7 +10,10 @@ Some scripts read values from the Action1 web console instead of hard-coding the
 $AppName = ${App Name}
 ```
 
-`${App Name}` is not a normal PowerShell variable. Action1 replaces it with the parameter value before the script runs on the endpoint. The text inside the braces is the parameter name, including spaces, and it has to match the name you create in the console. Taken from `Install-AppViaChocolatey-Single.ps1`.
+That line is from `Install-AppViaChocolatey-Single.ps1`.
+
+> [!NOTE]
+> `${App Name}` is not a normal PowerShell variable. Action1 replaces it with the value from the Script Library before the script runs. The text inside the braces is the parameter name, including spaces, and it has to match the name you create in the console.
 
 **Add those parameters when you create or edit the script:**
 
@@ -21,7 +24,8 @@ $AppName = ${App Name}
 
 Parameter names, types, and the `${param name}` syntax are covered in Action1’s guide to [adding and editing scripts](https://www.action1.com/documentation/add-edit-delete-scripts/). Scripts that list no parameters below can be uploaded as they are.
 
-Scripts run as Local System on Windows. See [Using Scripts](https://www.action1.com/documentation/using-scripts/) for what that account can and cannot do.
+> [!WARNING]
+> Scripts run as Local System on Windows. They should not expect a signed-in user, a GUI prompt, or domain-user access to network shares. See [Using Scripts](https://www.action1.com/documentation/using-scripts/) for what that account can and cannot do.
 
 ## Application Management
 
@@ -63,6 +67,7 @@ Scripts run as Local System on Windows. See [Using Scripts](https://www.action1.
 | [Add-TaskToElevateUsersOnLogon.ps1](Scripts/User%20and%20Group%20Management/Add-TaskToElevateUsersOnLogon.ps1) | Creates or removes a logon task that adds the listed users to the local Administrators group. Task Action is `Add` or `Remove`. | `${User List}`, `${Task Action}` |
 | [Remove-InactiveUserProfilesDeleteFiles.ps1](Scripts/User%20and%20Group%20Management/Remove-InactiveUserProfilesDeleteFiles.ps1) | Removes local profiles that have been inactive for the given number of days (7–365). Can also delete the profile folders. | `${Days of inactivity}`, `${Remove stale profiles without sign in date}`, `${Exclude usernames or SIDs}`, `${Delete User Folders and Files}` |
 | [Set-LocalGroupsForUsers.ps1](Scripts/User%20and%20Group%20Management/Set-LocalGroupsForUsers.ps1) | Sets each listed user's local group membership to the groups you name. Users are added to those groups and removed from any other local group. | `${User List}`, `${Group Memberships}` |
+| [Set-PasswordsNeverExpire.ps1](Scripts/User%20and%20Group%20Management/Set-PasswordsNeverExpire.ps1) | Sets **Password never expires** on local accounts, and skips Administrator, DefaultAccount, and Guest. | None |
 
 ## Utilities
 
@@ -85,6 +90,6 @@ Scripts run as Local System on Windows. See [Using Scripts](https://www.action1.
 
 ## Other files
 
-`Configurations/` holds files that some scripts apply, including the taskbar layout, Start menu layout, default app associations, and package manifests. `Tasks/` holds scheduled-task XML that can be imported with `Import-Tasks.ps1`.
+`Configurations/` holds examples you can copy and adapt, such as a taskbar layout, a Start menu layout, default app associations, and package manifests. Point the matching script at your own copy.
 
-`Set-PasswordsNeverExpire.ps1` in the repository root sets **Password never expires** on local accounts, and skips Administrator, DefaultAccount, and Guest. It has no Action1 parameters.
+`Tasks/` holds example scheduled-task XML. Host a file like these (on GitHub, a file share, or another direct link) and pass that path to the script that applies it, such as `Import-Tasks.ps1`.
