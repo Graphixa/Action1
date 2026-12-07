@@ -1,10 +1,10 @@
-# Action1 Scripts
+# Action1 Scripts Library
 
-PowerShell scripts for deploying and configuring Windows endpoints with [Action1](https://www.action1.com/). Each folder under `Scripts/` groups scripts by the job they do. Upload a script to the Action1 Script Library, then add any parameters that script expects before you run it.
+A library of PowerShell scripts for deploying and configuring Windows endpoints with [Action1](https://www.action1.com/). Each folder under `Scripts/` groups scripts by the job they do. Upload a script to the Action1 Script Library, then add any parameters that script expects before you run it.
 
 ## Action1 parameters
 
-Some scripts read values from the Action1 web console instead of hard-coding them. In the script that looks like this:
+Some scripts read values from the Action1 web console instead of hard-coding them. In the script it might look something like this:
 
 ```powershell
 $AppName = ${App Name}
@@ -13,7 +13,7 @@ $AppName = ${App Name}
 That line is from `Install-AppViaChocolatey-Single.ps1`.
 
 > [!NOTE]
-> `${App Name}` is not a normal PowerShell variable. Action1 replaces it with the value from the Script Library before the script runs. The text inside the braces is the parameter name, including spaces, and it has to match the name you create in the console.
+> `${App Name}` is not a normal PowerShell variable. Action1 replaces it with the value from the Script Library before the script runs. The text inside the braces is the parameter name, including spaces, and it has to match the name you create in the Action1 Script library console.
 
 **Add those parameters when you create or edit the script:**
 
