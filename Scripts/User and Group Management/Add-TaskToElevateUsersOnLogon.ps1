@@ -1,50 +1,17 @@
-<#
-Title: Add Scheduled Task to Elevate Users to Administrator Group
-
-.SYNOPSIS
-    Creates or removes a scheduled task that automatically elevates specified users to administrators.
-
-.DESCRIPTION
-    Creates a scheduled task that runs on any user logon to check for specified users
-    and automatically add them to the Administrators group if they exist. The task:
-    - Runs in SYSTEM context with highest privileges
-    - Is hidden from users and runs in background
-    - Handles non-existent users gracefully
-    - Supports multiple users via comma-separated list
-
-.PARAMETER User List
-    Comma-separated list of users to elevate (e.g. "john_doe, jane_smith")
-    Required: Yes
-    Validation: Cannot be empty, must contain valid usernames
-
-.PARAMETER Task Action
-    Action to perform. Must be "Add" or "Remove"
-    Required: Yes
-    Validation: Must be one of ["Add", "Remove"]
-
-.NOTES
-    Required Action1 Permissions:
-        - Run as System/Admin
-        - Task Scheduler Access
-        - Local User Management Access
-
-    Action1 Configuration:
-        Required Parameters:
-            - Name: "User List"
-              Type: String
-              Format: Comma-separated usernames
-            
-            - Name: "Task Action"
-              Type: String
-              Options: ["Add", "Remove"]
-
-.OUTPUTS
-    Success (exit 0): Task created/removed successfully
-    Error (exit 1): Script failed, check Action1 logs
-#>
+# ================================================
+# Add Task to Elevate Users on Logon for Action1
+# ================================================
+# Description:
+#   - This script adds a task to elevate users to administrator group on any user logon.
+#   - It can also remove the task if specified.
+#
+# Requirements:
+#   - Admin rights required.
+#   - Windows systems only.
+# ================================================
 
 # Action1 Parameters
-$UserList = ${User List}         # Comma-separated list of users to elevate
+$UserList = ${User List}         # Comma-separated list of users to elevate example: "User1,User2,User3"
 $TaskAction = ${Task Action}     # "Add" to create task, "Remove" to delete it
 
 $LogFilePath = "$env:SystemDrive\LST\Action1.log"
